@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Transaction History</h3>
+      <div class="card-subtitle">Atomic settlements with unique idempotency keys &amp; integer-paise amounts</div>
+    </div>
+    <div class="btn-row">
+      <input class="input" id="tx-search" placeholder="Search ref, sender, bridge..." style="width:230px; padding:7px 11px;" />
+      <select id="tx-filter" style="width:140px; padding:7px 10px;">
+        <option value="">All Status</option>
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="FAILED">FAILED</option>
+      </select>
+      <button class="btn btn-sm" id="btn-tx-refresh">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Tx Ref</th><th>Request ID</th><th>Route</th><th>Amount</th><th>Bridge</th><th>Idempotency Key</th><th>Status</th><th>Time</th></tr>
+      </thead>
+      <tbody id="tx-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Double-Entry Ledger Entries</h3>
+      <div class="card-subtitle">Every successful transfer writes exactly one DEBIT and one CREDIT inside the same DB transaction</div>
+    </div>
+    <span class="badge badge-success" id="ledger-balance-check">Checking Σ DEBIT = Σ CREDIT…</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Tx Ref</th><th>Account</th><th>Type</th><th>Amount</th><th>Balance After</th><th>Description</th><th>Time</th></tr>
+      </thead>
+      <tbody id="ledger-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/transactions.js"></script>
+{% endblock %}

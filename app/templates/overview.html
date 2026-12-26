@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-4 mb-18" id="kpi-grid">
+  <div class="kpi-card" style="--accent: var(--cyan);">
+    <div class="kpi-label">Total Accounts <span>Demo Bank</span></div>
+    <div class="kpi-value" id="kpi-accounts">—</div>
+    <div class="kpi-meta">Seeded fictional INR accounts</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--blue);">
+    <div class="kpi-label">Total Transactions <span>Ledger</span></div>
+    <div class="kpi-value" id="kpi-total-tx">—</div>
+    <div class="kpi-meta">Persisted double-entry records</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--emerald);">
+    <div class="kpi-label">Successful <span>Settled</span></div>
+    <div class="kpi-value" id="kpi-success-tx" style="color: #6ee7b7;">—</div>
+    <div class="kpi-meta">Exactly-once verified</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--rose);">
+    <div class="kpi-label">Failed / Rejected <span>Blocked</span></div>
+    <div class="kpi-value" id="kpi-failed-tx" style="color: #fda4af;">—</div>
+    <div class="kpi-meta">Balance or validation errors</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--cyan);">
+    <div class="kpi-label">Active Mesh Nodes <span>BLE Sim</span></div>
+    <div class="kpi-value" id="kpi-nodes">—</div>
+    <div class="kpi-meta" id="kpi-nodes-meta">Online virtual peers</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--violet);">
+    <div class="kpi-label">Internet Bridges <span>Uplink</span></div>
+    <div class="kpi-value" id="kpi-bridges" style="color: #c4b5fd;">—</div>
+    <div class="kpi-meta">Reachable backend gateways</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--emerald);">
+    <div class="kpi-label">Total Volume <span>INR</span></div>
+    <div class="kpi-value" id="kpi-volume">—</div>
+    <div class="kpi-meta">Integer-paise precision</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--amber);">
+    <div class="kpi-label">Security Incidents <span>Defended</span></div>
+    <div class="kpi-value" id="kpi-incidents" style="color: #fcd34d;">—</div>
+    <div class="kpi-meta">Replays, nonces &amp; tampers blocked</div>
+  </div>
+</div>
+
+<div class="grid grid-aside mb-18">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Transaction Activity</h3>
+        <div class="card-subtitle">Settled vs failed volume buckets from database records</div>
+      </div>
+      <span class="badge badge-info">Real DB Data</span>
+    </div>
+    <div class="chart-box"><canvas id="activityChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Network Health</h3>
+        <div class="card-subtitle">Live virtual mesh node distribution</div>
+      </div>
+      <a href="/mesh" class="btn btn-sm">Open Mesh</a>
+    </div>
+    <div class="chart-box"><canvas id="healthChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card mb-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Account Balance Summary</h3>
+      <div class="card-subtitle">Fictional demo accounts backed by double-entry ledger &amp; CHECK(balance &ge; 0)</div>
+    </div>
+    <a href="/send" class="btn btn-primary btn-sm">Simulate Transfer</a>
+  </div>
+  <div class="grid grid-4" id="account-summary"></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Transactions</h3>
+        <div class="card-subtitle">Latest settled and failed ledger records</div>
+      </div>
+      <a href="/transactions" class="btn btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Reference</th><th>Route</th><th>Amount</th><th>Bridge</th><th>Status</th></tr>
+        </thead>
+        <tbody id="recent-tx-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Recent Security Events</h3>
+        <div class="card-subtitle">Cryptographic verification, replay &amp; nonce telemetry</div>
+      </div>
+      <a href="/security" class="btn btn-sm">Security Lab</a>
+    </div>
+    <div class="feed" id="recent-sec-feed"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

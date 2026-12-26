@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-4 mb-18" id="send-accounts"></div>
+
+<div class="grid grid-send">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Create Offline Payment Request</h3>
+        <div class="card-subtitle">Encrypted with X25519 + HKDF-SHA256 + AES-256-GCM and signed via Ed25519</div>
+      </div>
+      <span class="badge badge-violet">No Internet Required</span>
+    </div>
+
+    <form id="send-form">
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="sender-select">Sender Account (Offline Device)</label>
+          <select id="sender-select" required></select>
+        </div>
+        <div class="field">
+          <label for="recipient-select">Recipient Account</label>
+          <select id="recipient-select" required></select>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="amount-input">Amount (INR — stored as integer paise)</label>
+          <input class="input mono" type="number" id="amount-input" min="1" step="0.01" value="500.00" required />
+        </div>
+        <div class="field">
+          <label for="ttl-input">Mesh Hop TTL</label>
+          <input class="input mono" type="number" id="ttl-input" min="1" max="12" value="5" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="note-input">Payment Note</label>
+        <input class="input" type="text" id="note-input" placeholder="e.g. Basement lunch split" value="Simulated offline transfer" />
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="btn-create">1. Generate &amp; Encrypt Request</button>
+        <button type="button" class="btn btn-violet" id="btn-inject" disabled>2. Inject into Mesh &amp; Settle</button>
+        <button type="button" class="btn" id="btn-quick">Quick Send &amp; Relay</button>
+      </div>
+    </form>
+
+    <div class="mt-18" id="active-request-meta" style="display:none;">
+      <div class="card-subtitle" style="margin-bottom:8px; color:#cbd5e1; font-weight:600;">Active Payment Request Metadata</div>
+      <div class="grid grid-2" style="gap:10px; font-size:12.5px;">
+        <div class="feed-item"><div class="card-subtitle">Request ID</div><div class="mono" id="meta-req-id">—</div></div>
+        <div class="feed-item"><div class="card-subtitle">Packet ID</div><div class="mono" id="meta-pkt-id">—</div></div>
+        <div class="feed-item"><div class="card-subtitle">Idempotency Key</div><div class="mono" id="meta-idem" style="font-size:11px; word-break:break-all;">—</div></div>
+        <div class="feed-item"><div class="card-subtitle">Expires At (UTC)</div><div class="mono" id="meta-exp">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Live Lifecycle &amp; Relay Trace</h3>
+        <div class="card-subtitle">Tracks encrypted packet from sender device through bridges to ACID ledger</div>
+      </div>
+      <span id="live-status-badge"><span class="badge badge-muted">IDLE</span></span>
+    </div>
+
+    <div class="pipeline" id="state-pipeline">
+      <div class="stage" data-state="CREATED">CREATED</div>
+      <div class="stage" data-state="IN_MESH">IN_MESH</div>
+      <div class="stage" data-state="RECEIVED_BY_BRIDGE">RECEIVED_BY_BRIDGE</div>
+      <div class="stage" data-state="VALIDATING">VALIDATING</div>
+      <div class="stage" data-state="PROCESSING">PROCESSING</div>
+      <div class="stage" data-state="SUCCESS">SUCCESS</div>
+    </div>
+
+    <div id="relay-summary" class="feed-item mb-18" style="display:none;"></div>
+
+    <div class="card-subtitle" style="margin-bottom:6px; font-weight:600; color:#cbd5e1;">Encrypted Packet Envelope (Public Transit View)</div>
+    <div class="code-box" id="envelope-preview">Create a payment request to inspect its X25519 ephemeral key, IV, AES-256-GCM ciphertext, auth tag, AAD, and Ed25519 signature.</div>
+
+    <div class="mt-14">
+      <div class="card-subtitle" style="margin-bottom:6px; font-weight:600; color:#cbd5e1;">Mesh Hop Trace</div>
+      <div class="feed" id="hop-trace" style="max-height:200px;">
+        <div class="empty-state">No packet injected yet.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Recent Payment Requests</h3>
+      <div class="card-subtitle">Click any pending request to inspect or re-track its status</div>
+    </div>
+    <button class="btn btn-sm" id="btn-refresh-payments">Refresh</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Request ID</th><th>Sender &rarr; Recipient</th><th>Amount</th><th>Device</th><th>Bridge</th><th>Status</th><th>Expires</th></tr>
+      </thead>
+      <tbody id="payments-history-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/send.js"></script>
+{% endblock %}

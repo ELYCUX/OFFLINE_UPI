@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Structured System Logs</h3>
+      <div class="card-subtitle">Security, cryptography, replay protection, and mesh telemetry (private keys &amp; secrets are redacted)</div>
+    </div>
+    <div class="btn-row">
+      <select id="log-kind" style="width:130px; padding:7px 10px;">
+        <option value="all">All Streams</option>
+        <option value="security">Security</option>
+        <option value="mesh">Mesh</option>
+      </select>
+      <input class="input" id="log-search" placeholder="Filter event or detail…" style="width:220px; padding:7px 11px;" />
+      <button class="btn btn-sm" id="btn-logs-refresh">Refresh</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Stream</th><th>Event Type</th><th>Request ID</th><th>Node / Link</th><th>Status</th><th>Detail</th></tr>
+      </thead>
+      <tbody id="logs-body"></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/logs.js"></script>
+{% endblock %}

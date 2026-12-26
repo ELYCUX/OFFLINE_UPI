@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: offlinepay-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-offlinepay}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-offlinepay}
+      POSTGRES_DB: ${POSTGRES_DB:-offlinepay}
+    ports:
+      - "5432:5432"
+    volumes:
+      - offlinepay_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-offlinepay} -d ${POSTGRES_DB:-offlinepay}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: offlinepay-web
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-offlinepay}:${POSTGRES_PASSWORD:-offlinepay}@postgres:5432/${POSTGRES_DB:-offlinepay}
+      PAYMENT_TTL_SECONDS: 300
+      FRESHNESS_MAX_SKEW_SECONDS: 60
+      DEFAULT_MESH_TTL: 5
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  offlinepay_pgdata:

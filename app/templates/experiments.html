@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Multi-Bridge Concurrency &amp; Idempotency Experiment</h3>
+      <div class="card-subtitle">Uses threading.Barrier + ThreadPoolExecutor so every virtual bridge submits the exact same encrypted packet simultaneously</div>
+    </div>
+    <span class="badge badge-info" id="exp-status">READY</span>
+  </div>
+
+  <form id="exp-form">
+    <div class="grid grid-4">
+      <div class="field">
+        <label for="exp-bridges">Bridge Devices</label>
+        <input class="input mono" type="number" id="exp-bridges" min="1" max="20" value="5" />
+      </div>
+      <div class="field">
+        <label for="exp-threads">Concurrent Submissions</label>
+        <select id="exp-threads">
+          <option value="2">2 simultaneous requests</option>
+          <option value="10" selected>10 simultaneous requests</option>
+          <option value="50">50 simultaneous requests</option>
+          <option value="100">100 simultaneous requests</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="exp-amount">Payment Amount (INR)</label>
+        <input class="input mono" type="number" id="exp-amount" min="1" max="5000" step="0.01" value="50.00" />
+      </div>
+      <div class="field">
+        <label for="exp-latency">Max Latency Jitter (ms)</label>
+        <input class="input mono" type="number" id="exp-latency" min="0" max="500" value="20" />
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content: space-between;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#94a3b8;">
+        Packet Loss %
+        <input class="input mono" type="number" id="exp-loss" min="0" max="50" value="0" style="width:74px; padding:6px 8px;" />
+      </label>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="btn-exp-run">Run Experiment</button>
+        <button type="button" class="btn btn-danger" id="btn-exp-stop">Stop</button>
+        <button type="button" class="btn" id="btn-exp-reset">Reset</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="grid grid-4 mb-18">
+  <div class="kpi-card" style="--accent: var(--blue);">
+    <div class="kpi-label">Total Submissions</div>
+    <div class="kpi-value" id="exp-total">—</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--emerald);">
+    <div class="kpi-label">Actual Debits (DB)</div>
+    <div class="kpi-value" id="exp-debits" style="color:#6ee7b7;">—</div>
+    <div class="kpi-meta">Must always be &le; 1</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--violet);">
+    <div class="kpi-label">Actual Credits (DB)</div>
+    <div class="kpi-value" id="exp-credits" style="color:#c4b5fd;">—</div>
+    <div class="kpi-meta">Matches debit exactly</div>
+  </div>
+  <div class="kpi-card" style="--accent: var(--cyan);">
+    <div class="kpi-label">Processing Time</div>
+    <div class="kpi-value" id="exp-time">—</div>
+    <div class="kpi-meta" id="exp-throughput">—</div>
+  </div>
+</div>
+
+<div class="grid grid-2 mb-18">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Outcome Breakdown</h3>
+    </div>
+    <div class="chart-box"><canvas id="outcomeChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Per-Submission Latency (ms)</h3>
+    </div>
+    <div class="chart-box"><canvas id="latencyChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Submission Race Trace (First 40 Threads)</h3>
+      <div class="card-subtitle" id="exp-summary-line">Run an experiment to verify idempotency under concurrency.</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Thread #</th><th>Bridge</th><th>Outcome</th><th>Transaction Ref</th><th>Latency (ms)</th></tr></thead>
+      <tbody id="exp-samples-body">
+        <tr><td colspan="5" class="empty-state">No experiment results yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/experiments.js"></script>
+{% endblock %}

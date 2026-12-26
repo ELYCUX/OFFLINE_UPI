@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card mb-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Interactive Attack &amp; Defense Verification</h3>
+      <div class="card-subtitle">Every button executes real backend cryptography, nonce tracking, idempotency, and DB constraints</div>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-run-all-lab">Run All 8 Tests</button>
+  </div>
+
+  <div class="lab-grid" id="lab-cards">
+    <div class="lab-card">
+      <div><h4>A. Encryption &amp; Decryption</h4><p>X25519 ephemeral ECDH &rarr; HKDF-SHA256 &rarr; AES-256-GCM + Ed25519 round-trip verification.</p></div>
+      <button class="btn btn-sm btn-primary" data-attack="encrypt_decrypt">Execute Round-Trip</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>B. Ciphertext Tampering</h4><p>Flips a byte inside AES-256-GCM ciphertext and proves authentication tag rejects modification.</p></div>
+      <button class="btn btn-sm btn-danger" data-attack="tamper">Tamper Ciphertext</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>C. Signature Verification</h4><p>Alters the Ed25519 digital signature and verifies rejection before decryption.</p></div>
+      <button class="btn btn-sm btn-danger" data-attack="signature">Forge Signature</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>D. Replay Attack</h4><p>Resubmits an already settled encrypted packet byte-for-byte against persistent guards.</p></div>
+      <button class="btn btn-sm btn-danger" data-attack="replay">Replay Packet</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>E. Expired Request</h4><p>Submits a signed packet whose UTC expires_at timestamp is 15 minutes in the past.</p></div>
+      <button class="btn btn-sm btn-danger" data-attack="expired">Submit Expired</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>F. Duplicate Transaction</h4><p>Sends the same payment packet via Bridge 1 &amp; Bridge 2; asserts zero double debit.</p></div>
+      <button class="btn btn-sm btn-violet" data-attack="duplicate">Test Idempotency</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>G. Concurrent Payment Storm</h4><p>Fires 10 synchronized threads simultaneously across 5 virtual bridges.</p></div>
+      <button class="btn btn-sm btn-violet" data-attack="concurrent">Run 10-Thread Race</button>
+    </div>
+    <div class="lab-card">
+      <div><h4>H. Reused / Invalid Nonce</h4><p>Creates a brand-new Request ID &amp; Idempotency Key carrying a previously consumed nonce.</p></div>
+      <button class="btn btn-sm btn-danger" data-attack="nonce">Reuse Nonce</button>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-18">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">Experiment Results Matrix</h3>
+      <div class="card-subtitle">Compares expected security posture vs actual backend validation outcome</div>
+    </div>
+    <button class="btn btn-sm" id="btn-clear-lab">Clear Table</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Attack Type</th><th>Request ID</th><th>Validation Performed</th><th>Expected</th><th>Actual</th><th>Detail</th><th>Time</th></tr>
+      </thead>
+      <tbody id="lab-results-body">
+        <tr><td colspan="7" class="empty-state">Click any scenario above (or "Run All 8 Tests") to execute live validations.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Persistent Consumed Nonces</h3>
+        <div class="card-subtitle">Stored in DB with UNIQUE(nonce) constraint</div>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height:300px; overflow-y:auto;">
+      <table>
+        <thead><tr><th>Nonce</th><th>Request ID</th><th>Device</th><th>Consumed</th></tr></thead>
+        <tbody id="nonce-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Security Event Log</h3>
+        <div class="card-subtitle">Persisted audit trail</div>
+      </div>
+    </div>
+    <div class="feed" id="sec-log-feed"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/security.js"></script>
+{% endblock %}
